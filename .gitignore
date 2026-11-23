@@ -1,0 +1,6 @@
+_pgdata/
+_staging/
+_backup*/
+*.diff
+.DS_Store
+__pycache__/

@@ -1,0 +1,83 @@
+name: ray-worker
+
+services:
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: node-exporter
+    network_mode: host
+    pid: host
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run/credentials/.+|var/lib/docker/.+)($$|/)
+    volumes:
+      - /:/host:ro,rslave
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "3"
+
+  ray-worker:
+    image: ${RAY_IMAGE}
+    build:
+      context: .
+      args:
+        RAY_VERSION: ${RAY_VERSION}
+    container_name: ${RAY_NODE_NAME}
+    hostname: ${RAY_NODE_NAME}
+    init: true
+    network_mode: host
+    restart: unless-stopped
+    cpus: ${RAY_CONTAINER_CPUS}
+    mem_limit: ${RAY_CONTAINER_MEMORY}
+    memswap_limit: ${RAY_CONTAINER_MEMORY}
+    shm_size: ${RAY_SHM_SIZE}
+    volumes:
+      - ray-worker-data:/ray
+    environment:
+      HOME: /ray/home
+      RAY_ADDRESS: ${RAY_HEAD_IP}:6379
+      RAY_USAGE_STATS_ENABLED: "0"
+      TZ: Asia/Shanghai
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    logging:
+      driver: json-file
+      options:
+        max-size: 100m
+        max-file: "5"
+    healthcheck:
+      test: ["CMD-SHELL", "ray status --address=\"$${RAY_ADDRESS}\" >/dev/null 2>&1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    stop_grace_period: 30s
+    command:
+      - ray
+      - start
+      - --address=${RAY_HEAD_IP}:6379
+      - --node-ip-address=${RAY_NODE_IP}
+      - --node-manager-port=18080
+      - --object-manager-port=18081
+      - --metrics-export-port=18082
+      - --dashboard-agent-listen-port=52365
+      - --dashboard-agent-grpc-port=52366
+      - --runtime-env-agent-port=52367
+      - --min-worker-port=24000
+      - --max-worker-port=24199
+      - --num-cpus=${RAY_NUM_CPUS}
+      - --num-gpus=${RAY_NUM_GPUS}
+      - --resources={"pi_agent":3}
+      - --object-store-memory=${RAY_OBJECT_STORE_MEMORY}
+      - --temp-dir=/ray/tmp
+      - --object-spilling-directory=/ray/spill
+      - --disable-usage-stats
+      - --block
+
+volumes:
+  ray-worker-data:
+    name: ray-worker-data

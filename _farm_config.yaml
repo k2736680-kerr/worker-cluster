@@ -1,0 +1,40 @@
+server:
+  address: "127.0.0.1:18080"
+  read_timeout: 10s
+  write_timeout: 30s
+  idle_timeout: 60s
+  shutdown_timeout: 10s
+
+database:
+  url: "postgres://postgres@127.0.0.1:5433/device_farm_e2e?sslmode=disable"
+
+log:
+  level: debug
+  format: text
+
+security:
+  service_token: "test-service-token"
+  agent_token: "test-agent-token"
+
+lease:
+  scheduler_interval: 250ms
+  reaper_interval: 1s
+  grace_period: 5s
+
+reconcile:
+  interval: 2s
+  host_timeout: 30s
+  stf_visibility_grace: 30s
+  host_recovery_grace: 90s
+  failure_threshold: 3
+
+warm_pool:
+  interval: 3s
+
+stf:
+  enabled: false
+  base_url: "http://127.0.0.1:7100"
+  api_token: ""
+  timeout: 5s
+  attempts: 3
+  retry_delay: 200ms
