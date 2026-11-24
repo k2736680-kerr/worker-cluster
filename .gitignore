@@ -4,3 +4,10 @@ _backup*/
 *.diff
 .DS_Store
 __pycache__/
+cookies.txt
+body_*.txt
+entry*.html
+home.html
+https_entry.html
+probe/.env
+probe/ray-worker/.env
