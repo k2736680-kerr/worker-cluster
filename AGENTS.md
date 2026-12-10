@@ -18,7 +18,7 @@
 
 ## 集群要点（无密文）
 
-- Ray head：`10.0.30.155:6379`；参考节点 worker-01 = `10.0.30.50`。
+- Ray head：`10.0.30.155:6379`；参考节点 worker-01 = `10.0.30.50`。worker-06 = `10.0.30.7`（原 `.171`）。目标 remap：01→.2 … 05→.6（待切）。
 - 155 上 **hadoop** 有集群 SSH 配置；**kerr** 不能代 hadoop 测免密（见 SOP）。
 - 部署目录惯例：`/data/stacks/ray/worker/`，compose 项目 `ray-worker`。
 - 口令、sudo 密码、具体密钥内容**只在 SOP/本机 Secrets**，禁止写入 AGENTS 或 git。
